@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bug notebook</title>
+<meta name="description" content="A simple bug tracker app for software testers. Log a bug with steps, expected and actual result and severity, mark it fixed or closed, filter by app, and copy a finished bug report to send. Sky blue and navy with a ladybird. Also called a bug log, issue tracker or defect tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#9fd0ff,#0b2545);--ink:light-dark(#0b2545,#eaf4ff);--card:light-dark(#fff,#16386a);--line:light-dark(#66809e,#86a9d1);--btn:light-dark(#0b2545,#9fd0ff);--btnt:light-dark(#fff,#0b2545)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0}p{margin:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border:0;border-radius:11px;background:var(--btn);color:var(--btnt);font-weight:600;cursor:pointer}
+button.q{background:none;color:inherit;padding:0 8px;text-decoration:underline}button:disabled{opacity:.45;cursor:default}
+input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card)}textarea{resize:vertical;display:block}
+label{display:block;font-weight:600;font-size:15px}label>*{margin-top:4px;font-weight:400}
+:focus-visible{outline:3px solid #df2c1f;outline-offset:2px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,main{max-width:1120px;margin:auto;padding:18px max(4vw,16px)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:6px}header svg{width:44px;height:51px;overflow:visible}header h1{font-size:34px;font-weight:800;margin-right:auto}
+.hop{animation:hop .6s}@keyframes hop{30%{transform:translateY(-12px) rotate(-14deg)}60%{transform:rotate(10deg)}}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+form{background:var(--card);border-radius:20px;padding:22px;display:grid;gap:14px}form h2,.bar h2{font-size:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{display:grid;gap:12px;margin-bottom:14px}.bar .row select{width:auto;flex:1 1 130px}
+#list{display:grid;gap:12px}
+article{background:var(--card);border-radius:16px;padding:16px 18px;display:grid;gap:8px}article.new{animation:in .35s}@keyframes in{from{transform:translateY(-14px) scale(.97);opacity:0}}
+article h3{font-size:20px;overflow-wrap:anywhere}article p{white-space:pre-wrap;overflow-wrap:anywhere}article .row select{width:auto}
+.done h3{text-decoration:line-through}
+.sev{font-weight:600;font-size:14px;padding:2px 10px;border-radius:7px;color:#fff;background:#2f5f9e}.Critical{background:#c3200f}.High{background:#a8430a}.Low{background:#49606e}
+.empty{background:var(--card);border-radius:16px;padding:26px 22px;display:grid;gap:14px;justify-items:start}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:#071a33;color:#eaf4ff;border-radius:12px;padding:6px 16px;display:flex;align-items:center;gap:8px;min-height:48px}
+#note{flex-basis:100%;font-size:15px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><svg id="bug" viewBox="0 0 60 69" aria-hidden="true"><path d="M12 28 2 20M8 42H-3M13 54 3 63M48 28 58 20M52 42H63M47 54 57 63M24 10 17 1M36 10 43 1" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="15" rx="13" ry="10" fill="#071a33"/><circle cx="25" cy="11" r="2.4" fill="#fff"/><circle cx="35" cy="11" r="2.4" fill="#fff"/><ellipse cx="30" cy="41" rx="23" ry="25" fill="#df2c1f"/><path d="M30 16V66" stroke="#071a33" stroke-width="3"/><g fill="#071a33"><circle cx="19" cy="31" r="5"/><circle cx="41" cy="31" r="5"/><circle cx="17" cy="47" r="4.5"/><circle cx="43" cy="47" r="4.5"/></g></svg>
+<h1>Bug notebook</h1><a href="qa-demo.html" style="color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Back to portfolio</a><b id="count"></b><p id="note" role="status">Opening your notebook…</p></header>
+<main>
+<form id="f" autocomplete="off"><h2 id="ft">Add a bug</h2>
+<label>App being tested<input id="app" required maxlength="80" list="apps"></label><datalist id="apps"></datalist>
+<label>What went wrong?<input id="title" required maxlength="160" placeholder="Order total is wrong"></label>
+<label>Steps to see it<textarea id="steps" rows="3" maxlength="2000"></textarea></label>
+<label>What should happen<textarea id="exp" rows="2" maxlength="1000"></textarea></label>
+<label>What happens instead<textarea id="act" rows="2" maxlength="1000"></textarea></label>
+<label>Severity<select id="sev"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+<div class="row"><button id="save" disabled>Save bug</button><button type="button" class="q" id="cancel" hidden>Cancel</button></div></form>
+<section><div class="bar"><h2>Bugs found</h2><div class="row">
+<select id="fa" aria-label="Filter by app"></select>
+<select id="fs" aria-label="Filter by status"><option value="">Any status</option><option>Open</option><option>Fixed</option><option>Closed</option></select>
+<button id="copy">Copy report</button></div></div>
+<textarea id="man" rows="8" readonly hidden aria-label="Bug report text"></textarea>
+<div id="list"></div></section>
+</main>
+<div id="msg" role="status" hidden><span id="mt"></span><button class="q" id="undo" hidden>Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),F=['app','title','steps','exp','act','sev'],R={Critical:0,High:1,Medium:2,Low:3};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let bugs=[],db=null,base='',editing=null,fresh=null,undo=null,tm,ready=false;
+const say=(t,u)=>{$('mt').textContent=t;undo=u||null;$('undo').hidden=!u;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,u?8000:3500)};
+const view=()=>bugs.filter(b=>(!$('fa').value||b.app===$('fa').value)&&(!$('fs').value||b.status===$('fs').value)).sort((a,b)=>(a.status!=='Open')-(b.status!=='Open')||(R[a.sev]??9)-(R[b.sev]??9)||b.at-a.at);
+const draw=()=>{
+  const focus=document.activeElement?.id,apps=[...new Set(bugs.map(b=>b.app))].sort(),cur=$('fa').value;
+  $('fa').innerHTML='<option value="">All apps</option>'+apps.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');
+  $('fa').value=apps.includes(cur)?cur:'';
+  $('apps').innerHTML=apps.map(a=>`<option value="${esc(a)}">`).join('');
+  const open=bugs.filter(b=>b.status==='Open').length,v=view();
+  $('count').textContent=ready?`${open} open, ${bugs.length} total`:'';$('copy').disabled=!v.length;
+  $('list').innerHTML=v.map(b=>`<article class="${b.id===fresh?'new ':''}${b.status==='Open'?'':'done'}"><div class="row"><span class="sev ${esc(b.sev)}">${esc(b.sev)}</span><span>${esc(b.app)}</span></div><h3>${esc(b.title)}</h3>${[['Steps',b.steps],['Expected',b.exp],['Actual',b.act]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${esc(x[1])}</p>`).join('')}<div class="row"><select id="st-${esc(b.id)}" data-st="${esc(b.id)}" aria-label="Status">${['Open','Fixed','Closed'].map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('')}</select><button class="q" data-ed="${esc(b.id)}">Edit</button><button class="q" data-rm="${esc(b.id)}">Delete</button></div></article>`).join('')
+  ||(!ready?'':bugs.length?'<div class="empty"><p>No bugs match these filters.</p></div>':'<div class="empty"><h3>No bugs yet</h3><p>Open the app you are testing, and note the first thing that looks wrong.</p><button id="demo">Add 3 sample bugs</button></div>');
+  fresh=null;if(focus?.startsWith('st-'))$(focus)?.focus();
+};
+const put=async b=>{
+  const old=bugs;bugs=[...bugs.filter(x=>x.id!==b.id),b];draw();
+  if(db)try{const{id,...d}=b;await db.doc(base+'/'+id).set(d)}catch(e){bugs=old;draw();say('Not saved. Check your connection and try again.');return false}
+  return true};
+const del=async b=>{
+  const old=bugs;bugs=bugs.filter(x=>x.id!==b.id);draw();
+  if(db)try{await db.doc(base+'/'+b.id).delete()}catch(e){bugs=old;draw();return say('Not deleted. Try again.')}
+  say('Bug deleted',()=>put(b))};
+const nid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const reset=()=>{editing=null;const a=$('app').value;$('f').reset();$('app').value=a;$('ft').textContent='Add a bug';$('save').textContent='Save bug';$('cancel').hidden=true};
+$('f').onsubmit=async e=>{
+  e.preventDefault();if(!ready)return;
+  const o=bugs.find(b=>b.id===editing),b={id:o?.id||nid(),at:o?.at||Date.now(),status:o?.status||'Open'};
+  F.forEach(k=>b[k]=$(k).value.trim());if(!b.app||!b.title)return say('Add the app name and what went wrong.');
+  $('save').disabled=true;fresh=b.id;const ok=await put(b);$('save').disabled=false;
+  if(ok){say(o?'Changes saved':'Bug saved');reset();$('bug').classList.remove('hop');void $('bug').getBoundingClientRect();$('bug').classList.add('hop')}};
+$('cancel').onclick=reset;$('undo').onclick=()=>{const u=undo;$('msg').hidden=true;u&&u()};
+$('fa').onchange=$('fs').onchange=()=>{$('man').hidden=true;draw()};
+$('list').onchange=e=>{const b=bugs.find(x=>x.id===e.target.dataset.st);if(b)put({...b,status:e.target.value})};
+$('list').onclick=async e=>{
+  const t=e.target,ed=bugs.find(x=>x.id===t.dataset.ed),rm=bugs.find(x=>x.id===t.dataset.rm);
+  if(ed){editing=ed.id;F.forEach(k=>$(k).value=ed[k]);$('ft').textContent='Edit bug';$('save').textContent='Save changes';$('cancel').hidden=false;$('f').scrollIntoView({block:'start'});$('title').focus({preventScroll:true})}
+  if(rm){if(editing===rm.id)reset();del(rm)}
+  if(t.id==='demo'){t.disabled=true;for(const d of [['Corner Burger (sample)','Order total is $5 too high','Add 2 veggie burgers and 1 fries','Total is $22','Total is $27','High'],['Corner Burger (sample)','Spelling mistake on the order button','Open the order screen','Button says “Place order”','Button says “Plcae order”','Low'],['Corner Burger (sample)','Chatbot says a veggie burger has beef','Ask if the veggie burger is vegetarian','Confirms it is vegetarian','Says yes, then says it has beef','Critical']]){const b={id:nid(),at:Date.now(),status:'Open'};F.forEach((k,i)=>b[k]=d[i]);if(!await put(b))break}}};
+$('copy').onclick=async()=>{
+  const v=view(),n=new Date(),txt=`Bug report, ${n.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}\n${v.length} ${v.length===1?'bug':'bugs'}\n\n`+v.map((b,i)=>[`${i+1}. ${b.title}`,`App: ${b.app}`,`Severity: ${b.sev}`,`Status: ${b.status}`,b.steps&&`Steps: ${b.steps}`,b.exp&&`Expected: ${b.exp}`,b.act&&`Actual: ${b.act}`].filter(Boolean).join('\n')).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('man').hidden=true;say('Report copied. Paste it into an email or WhatsApp.')}catch(e){$('man').value=txt;$('man').hidden=false;$('man').select();say('Select the text below and copy it.')}};
+const start=t=>{ready=true;$('save').disabled=false;$('note').textContent=t;$('note').hidden=!t;draw()};
+draw();
+const KEY='bug-notebook-v1';let can=true;
+try{bugs=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(bugs))bugs=[]}catch(e){bugs=[];can=false}
+db={doc:()=>({set:async()=>keep(),delete:async()=>keep()})};
+const keep=()=>{if(can)localStorage.setItem(KEY,JSON.stringify(bugs))};
+start(can?'Bugs are saved only in this browser, on this device.':'Saving is off in this browser. Bugs you add disappear when you close the page.');
+}</script></body></html>
